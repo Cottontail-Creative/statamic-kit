@@ -26,6 +26,10 @@ printf '%s\n' "$command $*" >> "$COTTONTAIL_TEST_LOG"
 if [[ "$command $*" == "${COTTONTAIL_TEST_FAIL_COMMAND:-}" ]]; then
     exit 17
 fi
+case "$command $*" in
+    'git rev-list --count @{u}..HEAD') printf '0\n' ;;
+    'php -r '*) printf 'enabled' ;;
+esac
 BASH;
 
     foreach (['php', 'php 8.4', 'composer', 'composer 2', 'git'] as $command) {
@@ -75,9 +79,12 @@ it('commits pending content before pulling and clears caches before warming', fu
     $process = ($this->runDeploy)();
 
     expect($process->getExitCode())->toBe(0)
-        ->and(file($this->deployLog, FILE_IGNORE_NEW_LINES))->toBe([
+        ->and(array_values(array_filter(file($this->deployLog, FILE_IGNORE_NEW_LINES), fn ($line) => ! str_starts_with($line, 'php -r '))))->toBe([
+            'php please help git:commit --no-interaction',
             'php please git:commit --no-interaction',
+            'git status --porcelain',
             'git pull --rebase --no-autostash origin main',
+            'git rev-list --count @{u}..HEAD',
             'composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader',
             'php artisan optimize:clear --no-interaction',
             'php please stache:clear --no-interaction',
@@ -106,13 +113,15 @@ it('stops immediately when a deployment step fails', function ($failedCommand, $
         ->and($commands)->toHaveCount($expectedCalls)
         ->and(end($commands))->toBe($failedCommand);
 })->with([
-    ['php please git:commit --no-interaction', 1],
-    ['git pull --rebase --no-autostash origin main', 2],
-    ['composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader', 3],
-    ['php artisan optimize:clear --no-interaction', 4],
-    ['php please stache:clear --no-interaction', 5],
-    ['php please static:clear --no-interaction', 6],
-    ['php please static:warm --no-interaction', 7],
+    ['php please git:commit --no-interaction', 2],
+    ['git status --porcelain', 3],
+    ['git pull --rebase --no-autostash origin main', 4],
+    ['git rev-list --count @{u}..HEAD', 5],
+    ['composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader', 6],
+    ['php artisan optimize:clear --no-interaction', 7],
+    ['php please stache:clear --no-interaction', 8],
+    ['php please static:clear --no-interaction', 9],
+    ['php please static:warm --no-interaction', 11],
 ]);
 
 it('rejects release-directory deployments before changing anything', function (): void {

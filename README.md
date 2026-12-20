@@ -122,7 +122,7 @@ herd php vendor/bin/pint --config=vendor/cottontail/statamic-kit/pint.json --tes
 
 It selects Pint's Laravel preset and excludes generated/dependency directories. See [Pint's configuration documentation](https://laravel.com/php/docs/13.x/pint#configuring-pint).
 
-This library requires `roave/security-advisories: dev-latest` for development and uses `minimum-stability: dev` with `prefer-stable: true`. It blocks dependency resolution for known vulnerable versions. Composer's audit is also run in CI. [Roave publishes the advisory constraints on its `latest` development branch](https://packagist.org/packages/roave/security-advisories).
+This library requires `roave/security-advisories: dev-latest` for development. It blocks dependency resolution for known vulnerable versions. Composer's audit is also run in CI. [Roave publishes the advisory constraints on its `latest` development branch](https://packagist.org/packages/roave/security-advisories). Consuming sites can retain Composer's default stable minimum: explicit `dev-latest` and pre-release kit `dev-main` constraints allow those dependencies without lowering stability globally. After tagging, use the kit's `^0.1` release constraint.
 
 Composer does **not** install a dependency's `require-dev` packages in the consuming site. Each site must install its own tools, for example:
 
@@ -138,7 +138,6 @@ Composer does **not** install a dependency's `require-dev` packages in the consu
             "pestphp/pest-plugin": true
         }
     },
-    "minimum-stability": "dev",
     "prefer-stable": true
 }
 ```
@@ -190,7 +189,11 @@ The prefix must be on the first line because Forge exposes the subject to the de
 
 Forge supplies these variables; see its [deployment documentation](https://laravel.com/forge/docs/sites/deployments). The stub does not need the site's secret environment values exported into the shell.
 
-For ordinary code changes the stub synchronously runs `please git:commit`, pulls with `--rebase --no-autostash`, installs production Composer dependencies, clears Laravel caches, clears the Stache and static files, then warms the static cache. It stops at the first nonzero command. Resolve rejected pushes or rebase conflicts before rerunning; no reset, forced push, or automatic stash is used. Add the site's own frontend build at the marked location if assets are built on Forge. Warming needs the configured site URL to be reachable with the intended environment.
+For ordinary code changes the stub first checks that `please git:commit` is available; otherwise it stops with guidance to enable `STATAMIC_GIT_ENABLED` and check application configuration. It then synchronously flushes pending CP edits. Statamic can return success even when Git fails, so the stub requires the entire checkout to be clean afterward. Remaining changes stop deployment with guidance to check Git identity, hooks and tracked paths. Keep unrelated work and untracked files out of the deployment checkout.
+
+The stub pulls with `--rebase --no-autostash`, then checks the configured upstream for unpushed commits. Any remaining commits are pushed with ordinary `git push` before installing production Composer dependencies. This handles a CP push rejected because the remote was ahead. A failed push or rebase stops deployment; resolve it before retrying. The checkout must have the correct upstream configured. No reset, forced push or automatic stash is used.
+
+After installation it clears Laravel caches, the Stache and static files. It boots the Artisan kernel to read `statamic.static_caching.strategy` from the actual application configuration, then warms only when that value is not `null`. A CP server can set `STATAMIC_STATIC_CACHING_STRATEGY=null` and skip warming, so it does not need a warmer bypass through Cloudflare Access. When caching is enabled, warming still needs the configured site URL to be reachable with the intended environment. Add the site's frontend build and Forge's PHP-FPM reload snippet at their marked locations.
 
 ## Developing the kit
 
