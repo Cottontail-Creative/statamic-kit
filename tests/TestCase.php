@@ -2,6 +2,7 @@
 
 namespace Cottontail\StatamicKit\Tests;
 
+use Closure;
 use Cottontail\StatamicKit\ServiceProvider;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Orchestra\Testbench\TestCase as Orchestra;
@@ -12,6 +13,8 @@ abstract class TestCase extends Orchestra
     protected bool $kitFirst = true;
 
     protected array $configOverrides = [];
+
+    protected ?Closure $fixtureRoutes = null;
 
     protected function getPackageProviders($app): array
     {
@@ -44,5 +47,12 @@ abstract class TestCase extends Orchestra
         }
 
         parent::resolveApplicationConfiguration($app);
+    }
+
+    protected function defineRoutes($router): void
+    {
+        if ($this->fixtureRoutes !== null) {
+            ($this->fixtureRoutes)($router);
+        }
     }
 }

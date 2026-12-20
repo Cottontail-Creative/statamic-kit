@@ -2,7 +2,11 @@
 
 namespace Cottontail\StatamicKit;
 
+use Cottontail\StatamicKit\Http\Middleware\InjectNoindex;
+use Cottontail\StatamicKit\StaticCaching\NoindexReplacer;
+use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider as LaravelServiceProvider;
+use Statamic\Statamic;
 
 class ServiceProvider extends LaravelServiceProvider
 {
@@ -20,6 +24,14 @@ class ServiceProvider extends LaravelServiceProvider
                 'statamic.editions.pro' => $config->get('cottontail-kit.pro_enabled'),
                 'statamic.static_caching.strategy' => $config->get('cottontail-kit.static_caching_strategy'),
             ]);
+
+            $replacers = $config->get('statamic.static_caching.replacers', []);
+
+            if (! in_array(NoindexReplacer::class, $replacers, true)) {
+                $replacers[] = NoindexReplacer::class;
+            }
+
+            $config->set('statamic.static_caching.replacers', $replacers);
         });
     }
 
@@ -28,5 +40,15 @@ class ServiceProvider extends LaravelServiceProvider
         $this->publishes([
             __DIR__.'/../config/cottontail-kit.php' => config_path('cottontail-kit.php'),
         ], 'cottontail-kit-config');
+
+        // Statamic's hook runs after its middleware group is ready and before
+        // its catch-all frontend route can shadow the robots endpoint.
+        Statamic::booted(function (): void {
+            $this->app->make(Router::class)->prependMiddlewareToGroup('statamic.web', InjectNoindex::class);
+
+            if ($this->app['config']->get('cottontail-kit.site_env') !== 'production') {
+                $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+            }
+        });
     }
 }

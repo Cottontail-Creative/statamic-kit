@@ -5,6 +5,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "ext-dom": "*",
         "statamic/cms": "^6.45"
     },
     "require-dev": {
