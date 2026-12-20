@@ -1,0 +1,43 @@
+{
+    "name": "cottontail/statamic-kit",
+    "description": "Shared configuration, preview protection and testing for Cottontail Statamic sites.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "statamic/cms": "^6.45"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.33",
+        "orchestra/testbench": "^11.5",
+        "pestphp/pest": "^5.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Cottontail\\StatamicKit\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Cottontail\\StatamicKit\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Cottontail\\StatamicKit\\ServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "format": "pint",
+        "lint": "pint --test",
+        "test": "pest"
+    }
+}

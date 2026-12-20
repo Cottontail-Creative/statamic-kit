@@ -1,0 +1,16 @@
+/vendor/
+/node_modules/
+/dist/
+/.astro/
+.env*
+.dev.vars*
+/storage/
+/public/static/
+/build/
+/.phpunit.cache/
+.phpunit.result.cache
+.phpunit-watcher.yml
+.pest/
+.php-cs-fixer.cache
+.DS_Store
+/composer.lock
