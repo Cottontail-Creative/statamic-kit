@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Initial release target: **v0.1.0**, pending consumer-template validation and tagging.
+## 0.1.0 - 2026-12-20
 
 ### Fixed
 

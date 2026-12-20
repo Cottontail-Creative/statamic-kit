@@ -72,10 +72,11 @@ herd php vendor/bin/pest
 Before tagging, record these results with the candidate and template commit SHAs in the workspace's kit report:
 
 - `SITE_ENV=preview` and unset: every fixture HTML page and its full-measure file contain noindex; `/robots.txt` disallows all; `public/robots.txt` is absent.
-- `SITE_ENV=production`: the kit adds no noindex and no robots route; the site's SEO output remains intact.
+- `SITE_ENV=production`: the kit adds no noindex; the site's SEO output remains intact. With the kit robots route enabled, `/robots.txt` returns `User-agent: *`, `Allow: /`, and an absolute `Sitemap:` URL (default `/sitemap.xml`). Verify any configured sitemap override or deliberate omission.
 - Clear config/route/static caches between environment runs. Start the fixture server with the same environment used by the warmer, then run `herd php please static:warm` and the template's Unlighthouse command. Do not warm against a live site.
 - Repeat preview protection with SEO Pro installed and with it removed in the disposable fixture. Run the sitemap smoke test in the configuration that supplies a real sitemap.
 - Enable Pro and Git integration locally and verify a CP save commits and pushes against a throwaway **local bare Git remote**, with `[BOT]` in the commit subject. Confirm the deploy stub skips that message. No real hosting is needed for this check.
+- Verify the deploy stub stops when `git:commit` is unavailable or leaves changes, pushes remaining commits after rebasing, and skips warming with `STATAMIC_STATIC_CACHING_STRATEGY=null`. Full caching is required for the public-cache fixture checks above, not for the CP server; an uncached CP does not need a warmer bypass through Cloudflare Access.
 
 If a check fails, fix it in the kit or template as appropriate and rerun the affected checks before releasing. Do not bypass a failing consumer by tagging first.
 
