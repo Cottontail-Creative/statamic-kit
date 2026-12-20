@@ -8,11 +8,18 @@ class RobotsController
 {
     public function __invoke(): Response
     {
-        // A stale preview route cache must never emit an allow-all response.
-        // Rebuild config, route and static caches when SITE_ENV changes.
-        abort_if(config('cottontail-kit.site_env') === 'production', 404);
+        $content = "User-agent: *\nDisallow: /\n";
 
-        return response("User-agent: *\nDisallow: /\n", 200, [
+        if (config('cottontail-kit.site_env') === 'production') {
+            $content = "User-agent: *\nAllow: /\n";
+            $sitemap = config('cottontail-kit.robots.sitemap', '/sitemap.xml');
+
+            if ($sitemap !== null && $sitemap !== '') {
+                $content .= 'Sitemap: '.url($sitemap)."\n";
+            }
+        }
+
+        return response($content, 200, [
             'Content-Type' => 'text/plain; charset=UTF-8',
             'Cache-Control' => 'no-store',
         ]);

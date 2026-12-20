@@ -6,6 +6,7 @@ Initial release target: **v0.1.0**, pending consumer-template validation and tag
 
 ### Fixed
 
+- Serve production `robots.txt` with allow-all and a configurable sitemap, evaluate environment policy at request time, and allow sites to opt out of the kit route.
 - Protect plain Laravel `web` routes on previews as well as Statamic routes, preserving a single kit noindex tag and the existing full-measure cached HTML.
 
 ### Added

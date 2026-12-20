@@ -4,6 +4,14 @@ return [
     // Only this exact value opts a site into production indexing.
     'site_env' => env('SITE_ENV'),
 
+    'robots' => [
+        // Disable only when the site provides its own robots route.
+        'enabled' => true,
+        // Resolve the default path to an absolute URL at request time, after
+        // Laravel has booted. Null or an empty string omits the sitemap line.
+        'sitemap' => env('COTTONTAIL_SITEMAP_URL', '/sitemap.xml'),
+    ],
+
     // These values are applied to Statamic before its providers boot.
     // The control panel and Pro edition both require an explicit opt-in.
     'cp_enabled' => env('CP_ENABLED', false),

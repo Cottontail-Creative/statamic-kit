@@ -78,7 +78,11 @@ Outside production:
 - The replacer inserts `<meta name="robots" content="noindex, nofollow">` into the HTML before Statamic writes the full-measure cache file. It also protects the first visitor's response.
 - `InjectNoindex` wraps both the Laravel `web` and `statamic.web` middleware groups to cover plain Laravel routes and uncached Statamic HTML, including disabled caching, uncacheable pages and POST responses. Applying protection more than once leaves exactly one kit noindex tag, including when the cache replacer also runs.
 
-The HTML5 parser handles omitted head tags and avoids mistaking tags inside comments or JavaScript for real robots metadata. It can normalize preview markup formatting. JSON, XML, plain text, binary and streaming responses are not rewritten; any custom streamed HTML page must provide its own preview robots meta. Production responses are left byte-for-byte unchanged, and the kit registers no production robots route. The site or its SEO addon must provide its production robots policy.
+The HTML5 parser handles omitted head tags and avoids mistaking tags inside comments or JavaScript for real robots metadata. It can normalize preview markup formatting. JSON, XML, plain text, binary and streaming responses are not rewritten; any custom streamed HTML page must provide its own preview robots meta. Production HTML responses are left byte-for-byte unchanged.
+
+In production, `/robots.txt` returns `User-agent: *`, `Allow: /`, and a `Sitemap:` line with an absolute URL. The default sitemap is `url('/sitemap.xml')`, resolved at request time. Set `COTTONTAIL_SITEMAP_URL` or published config `cottontail-kit.robots.sitemap` to override it; `null` or an empty string omits the line. Both environments return plain text with `no-store` caching. The controller reads `cottontail-kit.site_env` on each request, so changing environments does not require rebuilding the route cache.
+
+Set published config `cottontail-kit.robots.enabled` to `false` to register no kit robots route (default: `true`). Rebuild the route cache when changing this option, and supply your own production and preview robots policies.
 
 **Delete the skeleton's `public/robots.txt` in every consuming site.** A web server serves that file before Laravel can reach the kit route. `statamic-template` must retain this regression test:
 
@@ -88,7 +92,7 @@ it('keeps robots under application control', function () {
 });
 ```
 
-When changing `SITE_ENV`, rebuild configuration and route caches and clear/rebuild full-measure HTML before serving the new environment. A production HTML file already on disk bypasses PHP and cannot be repaired by middleware. The Forge stub clears application and static caches before warming; public hosting must apply the same ordering. Only an approved production cutover sets `SITE_ENV=production`; the CP server and previews retain a non-production value. These crawler directives are not access control.
+When changing `SITE_ENV`, rebuild configuration caches and clear/rebuild full-measure HTML before serving the new environment. A production HTML file already on disk bypasses PHP and cannot be repaired by middleware. The Forge stub clears application and static caches before warming; public hosting must apply the same ordering. Only an approved production cutover sets `SITE_ENV=production`; the CP server and previews retain a non-production value. These crawler directives are not access control.
 
 ## Sitemap smoke tests
 

@@ -48,7 +48,7 @@ class ServiceProvider extends LaravelServiceProvider
             $router->prependMiddlewareToGroup('web', InjectNoindex::class);
             $router->prependMiddlewareToGroup('statamic.web', InjectNoindex::class);
 
-            if ($this->app['config']->get('cottontail-kit.site_env') !== 'production') {
+            if ($this->app['config']->get('cottontail-kit.robots.enabled', true)) {
                 $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
             }
         });
