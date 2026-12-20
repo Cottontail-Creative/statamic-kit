@@ -44,7 +44,9 @@ class ServiceProvider extends LaravelServiceProvider
         // Statamic's hook runs after its middleware group is ready and before
         // its catch-all frontend route can shadow the robots endpoint.
         Statamic::booted(function (): void {
-            $this->app->make(Router::class)->prependMiddlewareToGroup('statamic.web', InjectNoindex::class);
+            $router = $this->app->make(Router::class);
+            $router->prependMiddlewareToGroup('web', InjectNoindex::class);
+            $router->prependMiddlewareToGroup('statamic.web', InjectNoindex::class);
 
             if ($this->app['config']->get('cottontail-kit.site_env') !== 'production') {
                 $this->loadRoutesFrom(__DIR__.'/../routes/web.php');

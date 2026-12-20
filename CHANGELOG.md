@@ -4,6 +4,10 @@
 
 Initial release target: **v0.1.0**, pending consumer-template validation and tagging.
 
+### Fixed
+
+- Protect plain Laravel `web` routes on previews as well as Statamic routes, preserving a single kit noindex tag and the existing full-measure cached HTML.
+
 ### Added
 
 - Auto-discovered service provider and optional published config for PHP 8.4 and Statamic 6.45+.

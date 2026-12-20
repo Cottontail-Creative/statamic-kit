@@ -76,7 +76,7 @@ Outside production:
 
 - `/robots.txt` returns `User-agent: *` and `Disallow: /`, with a plain-text content type and `no-store` caching.
 - The replacer inserts `<meta name="robots" content="noindex, nofollow">` into the HTML before Statamic writes the full-measure cache file. It also protects the first visitor's response.
-- `InjectNoindex` wraps the `statamic.web` middleware group to cover uncached HTML, including disabled caching, uncacheable pages and POST responses.
+- `InjectNoindex` wraps both the Laravel `web` and `statamic.web` middleware groups to cover plain Laravel routes and uncached Statamic HTML, including disabled caching, uncacheable pages and POST responses. Applying protection more than once leaves exactly one kit noindex tag, including when the cache replacer also runs.
 
 The HTML5 parser handles omitted head tags and avoids mistaking tags inside comments or JavaScript for real robots metadata. It can normalize preview markup formatting. JSON, XML, plain text, binary and streaming responses are not rewritten; any custom streamed HTML page must provide its own preview robots meta. Production responses are left byte-for-byte unchanged, and the kit registers no production robots route. The site or its SEO addon must provide its production robots policy.
 

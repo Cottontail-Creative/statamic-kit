@@ -81,6 +81,43 @@ it('writes preview protection into the real full-measure file through the replac
     $this->get('/cached-fixture')->assertOk()->assertContent($cachedHtml);
 })->with([null, '', 'preview', 'staging', 'Production', 'production']);
 
+it('protects plain Laravel web routes only outside production', function ($siteEnv): void {
+    $this->configOverrides['cottontail-kit.site_env'] = $siteEnv;
+    $html = '<!DOCTYPE html><html><head><title>Laravel</title></head><body>Plain route</body></html>';
+    $this->fixtureRoutes = function () use ($html): void {
+        Route::get('/plain-laravel', fn () => response($html))->middleware('web');
+    };
+    $this->refreshApplication();
+
+    $response = $this->get('/plain-laravel')->assertOk();
+
+    if ($siteEnv === 'production') {
+        $response->assertContent($html);
+    } else {
+        expect(substr_count($response->getContent(), '<meta name="robots" content="noindex, nofollow">'))->toBe(1);
+    }
+})->with(['preview', 'production']);
+
+it('keeps full-measure HTML identical with both middleware groups enabled', function ($siteEnv): void {
+    $this->configOverrides['cottontail-kit.site_env'] = $siteEnv;
+    $html = '<!DOCTYPE html><html><head><title>Cached</title></head><body>Fixture</body></html>';
+    $this->fixtureRoutes = function () use ($html): void {
+        Route::get('/combined-cache', fn () => response($html))->middleware(['web', 'statamic.web']);
+    };
+    $this->refreshApplication();
+
+    $expected = response($html, 200, ['Content-Type' => 'text/html']);
+    app(PreviewProtection::class)->apply($expected);
+    $this->get('/combined-cache')->assertOk()->assertContent($expected->getContent());
+
+    $path = app(Cacher::class)->getFilePath('http://localhost/combined-cache');
+    expect(file_get_contents($path))->toBe($expected->getContent());
+
+    Route::get('/combined-cache', fn () => throw new RuntimeException('Cache miss'))
+        ->middleware(['web', 'statamic.web']);
+    $this->get('/combined-cache')->assertOk()->assertContent($expected->getContent());
+})->with(['preview', 'production']);
+
 it('protects uncached HTML through the statamic web middleware', function ($siteEnv, $strategy, $method): void {
     $this->configOverrides['cottontail-kit.site_env'] = $siteEnv;
     $this->configOverrides['cottontail-kit.static_caching_strategy'] = $strategy;
@@ -98,7 +135,7 @@ it('protects uncached HTML through the statamic web middleware', function ($site
     if ($siteEnv === 'production') {
         $response->assertContent($html);
     } else {
-        $response->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+        expect(substr_count($response->getContent(), '<meta name="robots" content="noindex, nofollow">'))->toBe(1);
     }
 
     expect(File::isDirectory($this->cacheDirectory))->toBeFalse();
