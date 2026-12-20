@@ -1,0 +1,17 @@
+# Changelog
+
+## Unreleased
+
+Initial release target: **v0.1.0**, pending consumer-template validation and tagging.
+
+### Added
+
+- Auto-discovered service provider and optional published config for PHP 8.4 and Statamic 6.45+.
+- Control panel and Pro disabled by default, with `CP_ENABLED` and `STATAMIC_PRO_ENABLED` opt-ins; full-measure static caching enabled by default.
+- Independent preview protection: a Statamic replacer writes noindex metadata into cached HTML, middleware protects uncached HTML, and a route serves disallow-all robots outside exact `SITE_ENV=production`.
+- Sitemap smoke-test trait supporting URL sitemaps, nested indexes, duplicate detection and actionable failure assertions.
+- Forge deploy stub with `[BOT]` early exit, pending-content commit before rebase, cache clearing/warming and fail-fast behavior.
+- Shared Pint configuration, development security advisories, and PHP 8.4 CI running Composer audit, Pint and Pest.
+- Configuration, local-development, licensing, Git integration and release documentation.
+
+No content-sync command or SEO addon configuration is included. Consumer-template integration remains a release gate.

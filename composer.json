@@ -11,7 +11,8 @@
     "require-dev": {
         "laravel/pint": "^1.33",
         "orchestra/testbench": "^11.5",
-        "pestphp/pest": "^5.4"
+        "pestphp/pest": "^5.4",
+        "roave/security-advisories": "dev-latest"
     },
     "autoload": {
         "psr-4": {
@@ -40,5 +41,7 @@
         "format": "pint",
         "lint": "pint --test",
         "test": "pest"
-    }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
 }

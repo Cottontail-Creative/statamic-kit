@@ -23,6 +23,8 @@ jobs:
         run: composer validate --strict
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Audit dependencies
+        run: composer audit
       - name: Check formatting
         run: vendor/bin/pint --test
       - name: Run tests
