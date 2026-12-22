@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Opt-in `RedirectTrailingSlash` middleware (`COTTONTAIL_REDIRECT_TRAILING_SLASH=true`) sends GET/HEAD trailing-slash paths to slashless URLs in one 301, preserving queries and leaving `/` and other methods untouched. Active SEO Pro or Aardvark SEO redirects take priority before PHP static-cache hits, without a hard addon dependency. Includes local-chain resolution, Testbench coverage and nginx cache guidance. Defaults remain unchanged, making this a compatible minor addition.
+
 ## 0.1.0 - 2026-12-20
 
 ### Fixed

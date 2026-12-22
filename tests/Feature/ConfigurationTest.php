@@ -10,7 +10,7 @@ use Statamic\StaticCaching\Replacers\NoCacheReplacer;
 beforeEach(function (): void {
     $this->originalEnvironment = [];
 
-    foreach (['SITE_ENV', 'CP_ENABLED', 'STATAMIC_PRO_ENABLED', 'STATAMIC_STATIC_CACHING_STRATEGY', 'APP_CONFIG_CACHE'] as $key) {
+    foreach (['SITE_ENV', 'CP_ENABLED', 'STATAMIC_PRO_ENABLED', 'STATAMIC_STATIC_CACHING_STRATEGY', 'COTTONTAIL_REDIRECT_TRAILING_SLASH', 'APP_CONFIG_CACHE'] as $key) {
         $this->originalEnvironment[$key] = Env::getRepository()->get($key);
         Env::getRepository()->clear($key);
     }
@@ -43,6 +43,7 @@ it('honors the real Statamic environment variables before routes are registered'
         'CP_ENABLED' => 'true',
         'STATAMIC_PRO_ENABLED' => 'true',
         'STATAMIC_STATIC_CACHING_STRATEGY' => 'half',
+        'COTTONTAIL_REDIRECT_TRAILING_SLASH' => 'true',
     ] as $key => $value) {
         Env::getRepository()->set($key, $value);
     }
@@ -50,6 +51,7 @@ it('honors the real Statamic environment variables before routes are registered'
     $this->refreshApplication();
 
     expect(config('cottontail-kit.site_env'))->toBe('production')
+        ->and(config('cottontail-kit.redirect_trailing_slash'))->toBeTrue()
         ->and(config('statamic.cp.enabled'))->toBeTrue()
         ->and(config('statamic.editions.pro'))->toBeTrue()
         ->and(config('statamic.static_caching.strategy'))->toBe('half')

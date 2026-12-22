@@ -3,6 +3,7 @@
 namespace Cottontail\StatamicKit;
 
 use Cottontail\StatamicKit\Http\Middleware\InjectNoindex;
+use Cottontail\StatamicKit\Http\Middleware\RedirectTrailingSlash;
 use Cottontail\StatamicKit\StaticCaching\NoindexReplacer;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider as LaravelServiceProvider;
@@ -45,6 +46,12 @@ class ServiceProvider extends LaravelServiceProvider
         // its catch-all frontend route can shadow the robots endpoint.
         Statamic::booted(function (): void {
             $router = $this->app->make(Router::class);
+
+            if ($this->app['config']->get('cottontail-kit.redirect_trailing_slash', false)) {
+                $router->prependMiddlewareToGroup('web', RedirectTrailingSlash::class);
+                $router->prependMiddlewareToGroup('statamic.web', RedirectTrailingSlash::class);
+            }
+
             $router->prependMiddlewareToGroup('web', InjectNoindex::class);
             $router->prependMiddlewareToGroup('statamic.web', InjectNoindex::class);
 

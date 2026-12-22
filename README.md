@@ -39,6 +39,7 @@ These are all kit config keys. The provider reads them after packages register a
 | Kit config key | Environment variable | Default | Effect |
 | --- | --- | --- | --- |
 | `cottontail-kit.site_env` | `SITE_ENV` | `null` | Only exact `production` disables preview protection. Empty, unset, `preview`, staging names and `Production` remain protected. |
+| `cottontail-kit.redirect_trailing_slash` | `COTTONTAIL_REDIRECT_TRAILING_SLASH` | `false` | Opt in to slashless URLs and early SEO-addon redirects, before Statamic's PHP static-cache middleware. |
 | `cottontail-kit.cp_enabled` | `CP_ENABLED` | `false` | Sets `statamic.cp.enabled`; explicitly enable it for local editing or the Forge CP. |
 | `cottontail-kit.pro_enabled` | `STATAMIC_PRO_ENABLED` | `false` | Sets `statamic.editions.pro`; enabling it does not supply a license. |
 | `cottontail-kit.static_caching_strategy` | `STATAMIC_STATIC_CACHING_STRATEGY` | `full` | Sets `statamic.static_caching.strategy`; `half` selects Statamic's application cache and literal `null` disables caching. |
@@ -93,6 +94,28 @@ it('keeps robots under application control', function () {
 ```
 
 When changing `SITE_ENV`, rebuild configuration caches and clear/rebuild full-measure HTML before serving the new environment. A production HTML file already on disk bypasses PHP and cannot be repaired by middleware. The Forge stub clears application and static caches before warming; public hosting must apply the same ordering. Only an approved production cutover sets `SITE_ENV=production`; the CP server and previews retain a non-production value. These crawler directives are not access control.
+
+### Trailing-slash redirects (opt-in)
+
+Enable this when the site's canonical URLs are slashless:
+
+```dotenv
+COTTONTAIL_REDIRECT_TRAILING_SLASH=true
+```
+
+Or set `redirect_trailing_slash` to `true` in published `config/cottontail-kit.php`. Rebuild the configuration cache after changing it. The provider prepends `Cottontail\StatamicKit\Http\Middleware\RedirectTrailingSlash` to both `web` and `statamic.web`, ahead of Statamic's static-cache middleware. No application middleware registration is needed with this flag.
+
+For GET and HEAD, `/contact/?page=2` returns one **301** to `/contact?page=2`. The root `/` and other HTTP methods pass through. The original query string is preserved, including repeated parameters and encoding.
+
+Before normalizing, the middleware looks for an active SEO Pro or Aardvark SEO redirect using both slashed and slashless source spellings. A matching rule wins even when its source still renders a page, including slashless requests. For example, `/portfolio/` with a rule from `/portfolio` to `/projects` goes directly to `/projects` with the rule's status code. Exact requested spelling takes priority within an addon; SEO Pro takes priority if both addons are installed. Lookups use the request's Statamic site; Aardvark's `disable_redirects` setting is honored. SEO Pro wildcard and entry destinations are supported. Neither addon is required: integration is detected with `class_exists`.
+
+Local path-only redirect chains are collapsed, preserving the first rule's status. Cyclic or excessively long chains fall back to slash normalization. External targets and targets containing queries or fragments are returned directly. Incoming query parameters are appended before any fragment, even if SEO Pro's own query-preservation setting is disabled. Keep configured destinations canonical and avoid redirect chains involving external URLs or query-specific targets. These early lookups do not record addon hit/error statistics.
+
+This is an **opt-in minor addition** under [the version rules](RELEASING.md#version-rules): existing consumers need no code changes and retain their current URL behavior. Enabling it automatically could break sites that deliberately use trailing slashes or rely on an addon redirect applying only after a 404. When adopting the kit middleware, remove any equivalent site middleware and its registration to avoid competing policies.
+
+Clear old full-measure files when enabling this option or changing redirect rules, then warm the canonical destinations. PHP middleware cannot intercept a file nginx serves directly. Configure hosting so trailing-slash requests and legacy redirect sources reach Laravel before the static-file lookup; exclude legacy sources from warming/caching. A blanket nginx slash-removal redirect can introduce an extra hop before an addon redirect, so it does not replace this middleware. The kit tests exercise actual full-measure files through PHP; verify direct nginx behavior in the consuming site's hosting environment.
+
+The kit suite does not install either paid SEO addon. Middleware tests fake the addon lookup; adapter tests inject doubles for each addon's public repository/facade API, including active flags, both source spellings and site scoping. No fake classes are defined in addon namespaces, so the remaining suite exercises `class_exists` with both addons absent. Consumer verification with the installed addon remains a release check.
 
 ## Sitemap smoke tests
 

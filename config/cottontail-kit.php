@@ -4,6 +4,9 @@ return [
     // Only this exact value opts a site into production indexing.
     'site_env' => env('SITE_ENV'),
 
+    // Opt in to slashless URLs and early SEO-addon redirects.
+    'redirect_trailing_slash' => env('COTTONTAIL_REDIRECT_TRAILING_SLASH', false),
+
     'robots' => [
         // Disable only when the site provides its own robots route.
         'enabled' => true,
