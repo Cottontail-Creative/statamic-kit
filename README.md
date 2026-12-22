@@ -18,7 +18,7 @@ Add these exact entries to the site's `composer.json`, merging them with its exi
         }
     ],
     "require": {
-        "cottontail/statamic-kit": "^0.1.0"
+        "cottontail/statamic-kit": "^1.0.0"
     }
 }
 ```
@@ -148,7 +148,7 @@ herd php vendor/bin/pint --config=vendor/cottontail/statamic-kit/pint.json --tes
 
 It selects Pint's Laravel preset and excludes generated/dependency directories. See [Pint's configuration documentation](https://laravel.com/php/docs/13.x/pint#configuring-pint).
 
-This library requires `roave/security-advisories: dev-latest` for development. It blocks dependency resolution for known vulnerable versions. Composer's audit is also run in CI. [Roave publishes the advisory constraints on its `latest` development branch](https://packagist.org/packages/roave/security-advisories). Consuming sites can retain Composer's default stable minimum: the explicit `dev-latest` constraint allows the advisory dependency without lowering stability globally. Use the kit's `^0.1.0` release constraint.
+This library requires `roave/security-advisories: dev-latest` for development. It blocks dependency resolution for known vulnerable versions. Composer's audit is also run in CI. [Roave publishes the advisory constraints on its `latest` development branch](https://packagist.org/packages/roave/security-advisories). Consuming sites can retain Composer's default stable minimum: the explicit `dev-latest` constraint allows the advisory dependency without lowering stability globally. Use the kit's `^1.0.0` release constraint.
 
 Composer does **not** install a dependency's `require-dev` packages in the consuming site. Each site must install its own tools, for example:
 

@@ -7,7 +7,7 @@ Release immutable Git tags from `main`. Sites install the public VCS repository 
 - Patch: compatible bug fix.
 - Minor: compatible addition; existing consumers require no code changes.
 - Major: any change requiring a consuming site to change its own code, including config keys, middleware behavior, trait API or deploy-script contract.
-- Apply these rules even before 1.0. Do not label a breaking change as a 0.x minor. The initial bootstrap release is `v0.1.0`; keep bootstrap releases below 1.0 and hold any breaking release until the pilot work is ready for the first major.
+- Apply these rules even before 1.0. Do not label a breaking change as a 0.x minor. `v1.0.0` (Dec 22, 2026, after the pilots) is the stable contract; any change requiring site code changes is the next major.
 - Never move or delete a published tag. Fix a bad release with a new version.
 
 ## 1. Prepare and validate the candidate
@@ -30,7 +30,7 @@ git fetch origin --tags
 
 Use `main` and `aidanweltner:Cottontail-Creative/statamic-kit.git`. Resolve unrelated local changes before continuing. Bring the candidate up to date without force-pushing.
 
-Update `CHANGELOG.md`: move the intended changes from `Unreleased` to `## [0.1.0] - YYYY-MM-DD` for the first release, and leave an empty `Unreleased` section for future work. Check that README config/env tables and consumer examples match the candidate. Version comes from the Git tag; do not add a hardcoded Composer `version` field.
+Update `CHANGELOG.md`: move the intended changes from `Unreleased` to `## X.Y.Z - YYYY-MM-DD`, and leave an empty `Unreleased` section for future work. Check that README config/env tables and consumer examples match the candidate. Version comes from the Git tag; do not add a hardcoded Composer `version` field.
 
 ```sh
 herd composer install
@@ -58,7 +58,7 @@ herd composer require 'cottontail/statamic-kit:@dev' --with-all-dependencies --n
 
 The path repository must take precedence over the ordinary VCS repository. Confirm Composer installed the candidate from the local kit path. This override is only for the disposable clone.
 
-Follow the template README for its local environment and run its full CI-equivalent checks: Node 24/pnpm 12 frontend install/build, Composer audit, Pint, Pest, static warming and Unlighthouse against the locally served fixture. The basic commands include:
+Follow the template README for its local environment and run its full CI-equivalent checks: Node 24/pnpm 12 frontend install/build, Composer audit, Pint, Pest and static warming against the locally served fixture. Lighthouse runs by hand per the workspace's `docs/testing.md`, not as a release gate. The basic commands include:
 
 ```sh
 nvm use 24
@@ -73,7 +73,7 @@ Before tagging, record these results with the candidate and template commit SHAs
 
 - `SITE_ENV=preview` and unset: every fixture HTML page and its full-measure file contain noindex; `/robots.txt` disallows all; `public/robots.txt` is absent.
 - `SITE_ENV=production`: the kit adds no noindex; the site's SEO output remains intact. With the kit robots route enabled, `/robots.txt` returns `User-agent: *`, `Allow: /`, and an absolute `Sitemap:` URL (default `/sitemap.xml`). Verify any configured sitemap override or deliberate omission.
-- Clear config/route/static caches between environment runs. Start the fixture server with the same environment used by the warmer, then run `herd php please static:warm` and the template's Unlighthouse command. Do not warm against a live site.
+- Clear config/route/static caches between environment runs. Start the fixture server with the same environment used by the warmer, then run `herd php please static:warm`. Do not warm against a live site.
 - Repeat preview protection with SEO Pro installed and with it removed in the disposable fixture. Run the sitemap smoke test in the configuration that supplies a real sitemap.
 - Enable Pro and Git integration locally and verify a CP save commits and pushes against a throwaway **local bare Git remote**, with `[BOT]` in the commit subject. Confirm the deploy stub skips that message. No real hosting is needed for this check.
 - Verify the deploy stub stops when `git:commit` is unavailable or leaves changes, pushes remaining commits after rebasing, and skips warming with `STATAMIC_STATIC_CACHING_STRATEGY=null`. Full caching is required for the public-cache fixture checks above, not for the CP server; an uncached CP does not need a warmer bypass through Cloudflare Access.
@@ -82,12 +82,12 @@ If a check fails, fix it in the kit or template as appropriate and rerun the aff
 
 ## 3. Commit, verify hosted CI, and publish the immutable tag
 
-Return to the kit directory. Commit only the reviewed release changes and push `main` through its SSH remote. For the first release:
+Return to the kit directory. Commit only the reviewed release changes and push `main` through its SSH remote:
 
 ```sh
 cd /Users/aidanweltner/cottontail-sites/kits/statamic-kit
 git add CHANGELOG.md
-git commit -m "Release v0.1.0"
+git commit -m "Release vX.Y.Z"
 git push origin main
 gh run list -R Cottontail-Creative/statamic-kit --commit "$(git rev-parse HEAD)" --limit 5
 ```
@@ -97,15 +97,15 @@ If release preparation also changed other reviewed files, stage those explicitly
 Ensure the tag does not already exist locally or remotely:
 
 ```sh
-git tag --list v0.1.0
-git ls-remote --tags origin refs/tags/v0.1.0
+git tag --list vX.Y.Z
+git ls-remote --tags origin refs/tags/vX.Y.Z
 ```
 
 If either command returns a tag, stop and choose the next appropriate version. Otherwise:
 
 ```sh
-git tag -a v0.1.0 -m "Release v0.1.0"
-git push origin v0.1.0
+git tag -a vX.Y.Z -m "Release vX.Y.Z"
+git push origin vX.Y.Z
 ```
 
 Use the chosen version in all commands for later releases. Never force-push or reuse the tag.
@@ -116,7 +116,7 @@ In the disposable fixture, remove the candidate repository override and require 
 
 ```sh
 herd composer config --unset repositories.kit-candidate
-herd composer require 'cottontail/statamic-kit:^0.1.0' --with-all-dependencies --no-interaction
+herd composer require 'cottontail/statamic-kit:^X.Y.Z' --with-all-dependencies --no-interaction
 herd composer show cottontail/statamic-kit
 herd php vendor/bin/pest
 ```

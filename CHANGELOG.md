@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.0 - 2026-12-22
+
+The post-pilot stable contract. No changes are required in sites on 0.1.x.
+
 ### Fixed
 
 - Mark every PHP-served preview response with `X-Robots-Tag: noindex, nofollow`, including RSS/Atom, JSON/XML, streams, downloads, redirects, rendered errors and static-cache hits. Register the header policy automatically at the HTTP kernel's final response event without buffering streams or changing production responses. Document the nginx bypass limitation and Laravel Cloud's edge header for directly served files.
