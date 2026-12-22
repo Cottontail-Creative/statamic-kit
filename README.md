@@ -75,11 +75,12 @@ For a site using a custom full-cache path, keep that path configured while clear
 
 Outside production:
 
+- Every response returned through Laravel's HTTP kernel carries `X-Robots-Tag: noindex, nofollow`, including HTML, RSS/Atom, JSON, XML, downloads, streams, redirects, rendered errors and PHP-served cache hits. A listener on Laravel's final `RequestHandled` event covers routes outside the `web` groups too, replacing any existing robots header on previews.
 - `/robots.txt` returns `User-agent: *` and `Disallow: /`, with a plain-text content type and `no-store` caching.
 - The replacer inserts `<meta name="robots" content="noindex, nofollow">` into the HTML before Statamic writes the full-measure cache file. It also protects the first visitor's response.
 - `InjectNoindex` wraps both the Laravel `web` and `statamic.web` middleware groups to cover plain Laravel routes and uncached Statamic HTML, including disabled caching, uncacheable pages and POST responses. Applying protection more than once leaves exactly one kit noindex tag, including when the cache replacer also runs.
 
-The HTML5 parser handles omitted head tags and avoids mistaking tags inside comments or JavaScript for real robots metadata. It can normalize preview markup formatting. JSON, XML, plain text, binary and streaming responses are not rewritten; any custom streamed HTML page must provide its own preview robots meta. Production HTML responses are left byte-for-byte unchanged.
+The HTML5 parser handles omitted head tags and avoids mistaking tags inside comments or JavaScript for real robots metadata. It can normalize preview markup formatting. JSON, XML, plain text and binary bodies are not rewritten. Streaming bodies are never read or buffered; their preview protection comes from the response header. In exact `SITE_ENV=production`, the kit leaves response bodies and headers byte-for-byte unchanged, including any site-supplied `X-Robots-Tag`. Header protection is automatically registered as a compatible fix to the existing preview policy; consumers need no code changes.
 
 In production, `/robots.txt` returns `User-agent: *`, `Allow: /`, and a `Sitemap:` line with an absolute URL. The default sitemap is `url('/sitemap.xml')`, resolved at request time. Set `COTTONTAIL_SITEMAP_URL` or published config `cottontail-kit.robots.sitemap` to override it; `null` or an empty string omits the line. Both environments return plain text with `no-store` caching. The controller reads `cottontail-kit.site_env` on each request, so changing environments does not require rebuilding the route cache.
 
@@ -94,6 +95,8 @@ it('keeps robots under application control', function () {
 ```
 
 When changing `SITE_ENV`, rebuild configuration caches and clear/rebuild full-measure HTML before serving the new environment. A production HTML file already on disk bypasses PHP and cannot be repaired by middleware. The Forge stub clears application and static caches before warming; public hosting must apply the same ordering. Only an approved production cutover sets `SITE_ENV=production`; the CP server and previews retain a non-production value. These crawler directives are not access control.
+
+**Direct nginx/static-file responses bypass the HTTP kernel.** Full-measure cache files contain HTML metadata, not HTTP headers, so the kit cannot add `X-Robots-Tag` when nginx serves them without PHP. This also applies to directly served feeds, downloads and other assets. On Laravel Cloud previews, configure the environment's edge response header as `X-Robots-Tag: noindex, nofollow`; the edge adds it even when the origin serves a static file. Keep that setting until approved production cutover, then change the edge policy to `index, follow` alongside `SITE_ENV=production` and the cache rebuild. Other nginx hosts need an equivalent server or proxy response-header policy covering static responses. The kit's production behavior does not change hosting-level headers.
 
 ### Trailing-slash redirects (opt-in)
 

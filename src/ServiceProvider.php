@@ -4,7 +4,9 @@ namespace Cottontail\StatamicKit;
 
 use Cottontail\StatamicKit\Http\Middleware\InjectNoindex;
 use Cottontail\StatamicKit\Http\Middleware\RedirectTrailingSlash;
+use Cottontail\StatamicKit\Listeners\MarkPreviewResponse;
 use Cottontail\StatamicKit\StaticCaching\NoindexReplacer;
+use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider as LaravelServiceProvider;
 use Statamic\Statamic;
@@ -38,6 +40,10 @@ class ServiceProvider extends LaravelServiceProvider
 
     public function boot(): void
     {
+        // Mark the final PHP response, including cache hits, errors and routes
+        // outside the web groups, without reading or buffering its body.
+        $this->app['events']->listen(RequestHandled::class, MarkPreviewResponse::class);
+
         $this->publishes([
             __DIR__.'/../config/cottontail-kit.php' => config_path('cottontail-kit.php'),
         ], 'cottontail-kit-config');

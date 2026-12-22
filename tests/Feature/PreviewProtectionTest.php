@@ -56,6 +56,11 @@ it('writes preview protection into the real full-measure file through the replac
     expect($cacher)->toBeInstanceOf(FileCacher::class);
 
     $response = $this->get('/cached-fixture')->assertOk();
+    if ($siteEnv === 'production') {
+        $response->assertHeaderMissing('X-Robots-Tag');
+    } else {
+        $response->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
     $path = $cacher->getFilePath('http://localhost/cached-fixture');
     expect(is_file($path))->toBeTrue();
 
@@ -78,7 +83,12 @@ it('writes preview protection into the real full-measure file through the replac
     Route::get('/cached-fixture', fn () => throw new RuntimeException('Cache miss'))
         ->middleware(['web', 'statamic.web'])
         ->withoutMiddleware(InjectNoindex::class);
-    $this->get('/cached-fixture')->assertOk()->assertContent($cachedHtml);
+    $cached = $this->get('/cached-fixture')->assertOk()->assertContent($cachedHtml);
+    if ($siteEnv === 'production') {
+        $cached->assertHeaderMissing('X-Robots-Tag');
+    } else {
+        $cached->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
 })->with([null, '', 'preview', 'staging', 'Production', 'production']);
 
 it('protects plain Laravel web routes only outside production', function ($siteEnv): void {

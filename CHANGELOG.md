@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Mark every PHP-served preview response with `X-Robots-Tag: noindex, nofollow`, including RSS/Atom, JSON/XML, streams, downloads, redirects, rendered errors and static-cache hits. Register the header policy automatically at the HTTP kernel's final response event without buffering streams or changing production responses. Document the nginx bypass limitation and Laravel Cloud's edge header for directly served files.
+
 ### Added
 
 - Opt-in `RedirectTrailingSlash` middleware (`COTTONTAIL_REDIRECT_TRAILING_SLASH=true`) sends GET/HEAD trailing-slash paths to slashless URLs in one 301, preserving queries and leaving `/` and other methods untouched. Active SEO Pro or Aardvark SEO redirects take priority before PHP static-cache hits, without a hard addon dependency. Includes local-chain resolution, Testbench coverage and nginx cache guidance. Defaults remain unchanged, making this a compatible minor addition.
